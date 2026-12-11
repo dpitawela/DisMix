@@ -1,0 +1,11 @@
+path,gt,votes
+images/train/image_0.png,2,"[2, 2, 2, 1, 2]"
+images/train/image_1.png,3,"[2, 2, 3, 3, 3]"
+images/train/image_2.png,4,"[4, 3, 4, 4, 4]"
+images/train/image_3.png,0,"[0, 0, 0, 0, 0]"
+images/train/image_4.png,1,"[2, 1, 1, 1, 2]"
+images/train/image_5.png,2,"[2, 2, 1, 2, 2]"
+images/train/image_6.png,4,"[4, 4, 4, 4, 4]"
+images/train/image_7.png,0,"[0, 0, 0, 0, 0]"
+images/train/image_8.png,3,"[2, 3, 3, 3, 2]"
+images/train/image_9.png,1,"[1, 0, 1, 0, 1]"

@@ -1,8 +1,13 @@
+'''
+adapted from: https://github.com/dome272/VQGAN-pytorch/blob/main/discriminator.py
+'''
 import torch
 import torch.nn as nn
 
 
 class MultiTaskPatchDisc(nn.Module):
+    """Discriminate real from generated image patches and predict ordinal thresholds."""
+
     def __init__(self, 
                  num_classes,
                  im_channels=3,
@@ -49,9 +54,3 @@ class MultiTaskPatchDisc(nn.Module):
         real_fake = self.real_fake_head(feat)    # Patch-level logits (B, 1, H', W')
         class_logits = self.cls_head(feat)     # Global class logits (B, num_classes)
         return real_fake, class_logits
-
-
-# if __name__ == '__main__':
-#     x = torch.randn((2,3, 256, 256))
-#     prob = Discriminator(im_channels=3)(x)
-#     print(prob.shape)

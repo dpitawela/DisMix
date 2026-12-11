@@ -3,6 +3,8 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 class Quantizer(nn.Module):
+    """Map encoder features to nearest codebook entries using vector quantization."""
+
     def __init__(self, codebook_size, emb_dim):
         super().__init__()
 
@@ -11,6 +13,7 @@ class Quantizer(nn.Module):
         self.post_quant_conv = nn.Conv2d(4, 4, kernel_size=1)
 
     def forward(self, x):
+        """Return quantized features, VQ losses, codebook indices, and embeddings."""
         # pre-quant
         x = self.pre_quant_conv(x)
         B, C, H, W = x.shape
@@ -49,7 +52,15 @@ class Quantizer(nn.Module):
     
 
 class ConditionalQuantizer(nn.Module):
-    # prev: LabelGuidedQuantizer_gate_cond
+    """Quantize encoder features with codebook selection conditioned on labels.
+
+    The label embedding is added to each spatial feature and used to gate it.
+    The conditioned features score codebook entries with a softmax over their
+    dot products; the highest-scoring entry is selected for each location.
+    A straight-through estimator preserves the hard selection while allowing
+    gradients to flow through the soft attention during training.
+    """
+
     def __init__(self, codebook_size, emb_dim, label_dim):
         super().__init__()
         self.codebook_size = codebook_size

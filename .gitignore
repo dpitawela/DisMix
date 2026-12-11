@@ -1,0 +1,9 @@
+*.ipynb
+__pycache__/
+**/out_models/**
+**/pretrained/**
+**/logs/**
+**/weights/**
+
+!**/out_models/.gitkeep
+!**/logs/.gitkeep
