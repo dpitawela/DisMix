@@ -44,10 +44,7 @@ class Dataset_CLS(torch.utils.data.Dataset):
     
     def __len__(self):
         return len(self.image_paths)
-    
-    def __getitem__(self, l1_idx):
-        return self._getitem(l1_idx)
-    
+        
     def __getItemForMix(self, l1_mode):
         label_to_mix = random.choice(list(self.transform.lookup[l1_mode])) # from allowed pairs
         indices = np.where(label_to_mix == self.label_modes)[0]
@@ -56,8 +53,7 @@ class Dataset_CLS(torch.utils.data.Dataset):
         x2 = self.images[l2_idx] if hasattr(self, 'images') else Image.open(self.image_paths[l2_idx]).convert('RGB')
         return x2, l2_idx # im2 and its index
 
-    # this method supports data loading for this class as well as for downstream dataset classes
-    def _getitem(self, l1_idx):
+    def __getitem__(self, l1_idx):
         x1 =  self.images[l1_idx] if hasattr(self, 'images') else Image.open(self.image_paths[l1_idx]).convert('RGB')
 
         if self.isTrain: # if training

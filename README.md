@@ -66,3 +66,26 @@ We provide a script to determine what checkpoint to use for downstream tasks.
 
 **Option 2: For online augmentation**
 
+Generate mixed samples dynamically during downstream model training.
+
+We provide a `LatentMixupTransform` class to integrate DisMix with your existing image transformation pipeline. It applies your base transformations alongside latent-space mixing. Example below.
+
+```python
+# Define your default training transforms
+transforms_train = transforms.Compose([
+    transforms.Resize((256, 256)),
+    # Add other transforms
+])
+
+# Wrap your transforms with DisMix
+mixup_transform = LatentMixupTransform(
+    base_transforms=transforms_train,
+    # Add other parameters
+)
+
+# Initialise the downstream training dataset
+trainset = Dataset_For_Downstream(
+    root_dir="../dummy_data/",
+    isTrain=True,
+    transform=mixup_transform
+)

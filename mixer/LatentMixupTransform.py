@@ -15,7 +15,20 @@ from generator.utils.pretrained_model_loader import load_model
 class LatentMixupTransform:
     def __init__(self, base_transforms, p, allowed_pairs, path_ops, num_classes, aug_type, device):
         """
-            aug_type: [ord_mix, nord_mix, switch_mix, swap, all]
+        Initialize the latent mixup transform and load its trained models.
+
+        Args:
+            base_transforms: Image transform pipeline applied by the dataset after
+                mixing (or when an image is left unchanged).
+            p: Probability that the dataset attempts a mix for an eligible image.
+            allowed_pairs: Iterable of class pairs that may be mixed; pairs
+                are accepted in either order.
+            path_ops: Two-part model path: experiment name and checkpoint suffix
+                (for example, ``["experiment_1", "last"]``).
+            num_classes: Number of classes used by the VQ-VAE and discriminator.
+            aug_type: Enabled mix strategies: ``ord_mix``, ``nord_mix``, ``swap``,
+                ``switch_mix``, or ``all``.
+            device: Device on which to run the loaded models and tensors.
         """
         self.base_transforms = base_transforms
         self.p = p
