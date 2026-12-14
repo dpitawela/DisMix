@@ -20,6 +20,9 @@ DisMix supports,
 - Clean, Noisy and Multi-rater noisy labels.
 - Both offline and online augmentation.
 
+Repository structure:
+`<to_do>`
+
 ## Installation
 ```python
 conda env create -f ddpm_dismix.yml
@@ -28,32 +31,38 @@ conda env create -f ddpm_dismix.yml
 ## Dataset Preparation
 Organise your dataset following the structure in [`./dummy_data`](./dummy_data).
 
-The `train.csv` file supports two label formats:
+**The `train.csv` file supports two label formats:**
 
-**1. Multi-rater labels**
+Multi-rater labels
 
 ```csv
 path, gt(use label mode), votes
 <image_path>,2,"[2, 2, 2, 1, 2]"
 ```
-**2. Single-label data (noisy or clean labels)**
+Single-label data (noisy or clean labels)
 ```csv
 path, gt(use the availabel label), votes(same as gt in brackets)
 <image_path>,3,"[3]"
 ```
 
-The `test.csv` formatted as:
+**The `test.csv` formatted as:**
 ```csv
-path,gt
+path, gt(use ground truth)
 <image_path>,2
 ```
 
-## Ways to Use DisMix
+## Steps to Use DisMix
 
 ### Step 1: Train the VQ-VAE
+Use `train_vq_vae.py` to train the generator backbone.
+Be sure to set the dataloaders for your dataset and pass command line arguments.
 
+We provide a script to determine what checkpoint to use for downstream tasks.
 
 ### Step 2: Apply DisMix for Data Augmentation
 
+**Option 1: For offline augmentation**
 
+
+**Option 2: For online augmentation**
 

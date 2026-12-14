@@ -71,7 +71,7 @@ load_pretrain_vqvae(vq_vae=vq_vae)
 ################################### Loading Weights From Last Run ######################################
 
 # Use to continue training from a checkpoint.
-# Set '--step_count' to last step of previous training to continue loggs fromthat point.
+# Set '--previous_step_count' to last step of previous training to continue logs from that point.
 
 # load_model(model=vq_vae, path=f"./models/out_models/{experiment_name}/vq_vae_last")
 # load_model(model=discriminator, path=f"./models/out_models/{experiment_name}/discriminator_last")
