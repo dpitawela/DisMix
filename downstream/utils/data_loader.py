@@ -7,11 +7,12 @@ from utils.utils import get_soft_labels, get_soft_progressive_labels
 class Dataset_CLS(torch.utils.data.Dataset):
     '''
     Dataset for loading ./dummy data for downstream training. Customise as needed.
-    Important: get_image_paths_and_labels(), __getItemForMix() and __getItem() methods are important
+    Get_image_paths_and_labels(), __getItemForMix() and __getItem() methods are important.
+    Customise __init__() and 
     '''
     
-    def __init__(self, root_dir, isTrain, transform=None):
-        self.num_classes = 5
+    def __init__(self, root_dir, isTrain, num_classes, transform=None):
+        self.num_classes = num_classes
         self.isTrain = isTrain
         self.root_dir = root_dir
         self.transform = transform
@@ -45,7 +46,7 @@ class Dataset_CLS(torch.utils.data.Dataset):
     def __len__(self):
         return len(self.image_paths)
         
-    def __getItemForMix(self, l1_mode):
+    def _getItemForMix(self, l1_mode):
         label_to_mix = random.choice(list(self.transform.lookup[l1_mode])) # from allowed pairs
         indices = np.where(label_to_mix == self.label_modes)[0]
         l2_idx = random.choice(indices)
@@ -62,7 +63,7 @@ class Dataset_CLS(torch.utils.data.Dataset):
                 l1_mode = self.label_modes[l1_idx]
                 
                 if round(random.random(), 1) < self.transform.p and l1_mode in self.transform.lookup: # trying to mix
-                    x2, l2_idx = self.__getItemForMix(l1_mode)
+                    x2, l2_idx = self._getItemForMix(l1_mode)
                     x_mix, l_mix = self.transform.mix(x1, x2, l1_idx, l2_idx, self.soft_labels, self.soft_prog, self.label_modes)
                     image, label = x_mix, l_mix
 

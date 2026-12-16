@@ -54,21 +54,33 @@ path, gt(use ground truth)
 ## Steps to Use DisMix
 
 ### Step 1: Train the VQ-VAE
-Use `train_vq_vae.py` to train the generator backbone.
-Be sure to set the dataloaders for your dataset and pass command line arguments.
+Train the DisMix generator backbone using `generator/train_vq_vae.py`.
 
-We provide a script to determine what checkpoint to use for downstream tasks.
+- Pass the required training parameters through command-line arguments.
+- Configure the dataset loaders in `generator/utils/data_loader.py` to match your dataset.
+- Custom light-weight data augmentations can be used during VQ-VAE training. Ensure the corresponding inference-time transformations are applied in `__set_vq_transforms()` in `mixer/LatentMixupTransform.py` when generating mixed samples.
 
-### Step 2: Apply DisMix for Data Augmentation
+We also provide a checkpoint selection script to identify the most suitable VQ-VAE checkpoint for downstream tasks.
 
-**Option 1: For offline augmentation**
+### Step 2: Using DisMix for Data Augmentation
 
+The `LatentMixupTransform` class provides the core image-mixing functionality and supports two augmentation strategies:
 
-**Option 2: For online augmentation**
+#### Option 1: Offline Augmentation
+
+Generate mixed samples before downstream model training. This approach does not require modifications to your existing training pipeline.
+
+Use [`./downstream/offline_augmentation/offline_mixup.py`](./downstream/offline_augmentation/offline_mixup.py) to generate mixed images along with their corresponding soft labels.
+
+The generated samples are saved in the `mixed_images/` directory, together with a CSV file containing the soft labels.
+
+#### Option 2: Online Augmentation
 
 Generate mixed samples dynamically during downstream model training.
 
-We provide a `LatentMixupTransform` class to integrate DisMix with your existing image transformation pipeline. It applies your base transformations alongside latent-space mixing. Example below.
+The `LatentMixupTransform` class integrates DisMix into your existing image transformation pipeline, applying your original transformations alongside image mixing from DisMix.
+
+See [`./downstream/online_augmentation/`](./downstream/online_augmentation/) for a complete implementation example. A simplified usage example is shown below:
 
 ```python
 # Define your default training transforms

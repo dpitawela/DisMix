@@ -12,8 +12,8 @@ class Dataset_VQ(torch.utils.data.Dataset):
     Dataset for loading ./dummy data for vq vae training. Customise as needed.
     Important: getting vote modes and soft progressive labels in get_image_paths_and_labels() method
     '''
-    def __init__(self, root_dir, isTrain, transform=None):
-        self.num_classes = 5
+    def __init__(self, root_dir, isTrain, num_classes, transform=None):
+        self.num_classes = num_classes
         self.isTrain = isTrain
         self.root_dir = root_dir
         self.transform = transform
@@ -52,11 +52,13 @@ class Dataset_VQ(torch.utils.data.Dataset):
         return image, self.labels[idx] 
 
 
-def load_data():
+def load_data(num_classes):
     '''
         Loading data for vq-vae training
     '''
 
+    # Feel free to use transforms related to the dataset
+    # Do not apply heavy transforms (keep the probability low) to reduce drift in self-supervision.
     transforms_train = transforms.Compose([
         transforms.Resize((256, 256)),
         transforms.RandomApply([transforms.RandomRotation(degrees=(-20, 20))], p=0.2),
@@ -67,14 +69,16 @@ def load_data():
         transforms.Lambda(lambda x: (x * 2) - 1)
     ])
 
+    # Although test transforms are not used in train_vq_vae.py, use these in
+    # __set_vq_transforms() in LatentMixupTransform.py when generating images.
     transforms_test = transforms.Compose([
         transforms.Resize((256, 256)),
         transforms.ToTensor(),
         transforms.Lambda(lambda x: (x * 2) - 1)
     ])
 
-    trainset = Dataset_VQ(root_dir="../dummy_data/", isTrain=True, transform=transforms_train)
-    testset = Dataset_VQ(root_dir="../dummy_data/", isTrain=False, transform=transforms_test)
+    trainset = Dataset_VQ(root_dir="../dummy_data/", isTrain=True, num_classes=num_classes, transform=transforms_train)
+    testset = Dataset_VQ(root_dir="../dummy_data/", isTrain=False, num_classes=num_classes, transform=transforms_test)
 
     trainloader = DataLoader(trainset, batch_size=6, shuffle=True, num_workers=4)
     testloader = DataLoader(testset, batch_size=4, shuffle=True, num_workers=4)

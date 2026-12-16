@@ -4,6 +4,8 @@ __pycache__/
 **/pretrained/**
 **/logs/**
 **/weights/**
+**/mixed_images/**
 
 !**/out_models/.gitkeep
 !**/logs/.gitkeep
+!**/mixed_images/.gitkeep

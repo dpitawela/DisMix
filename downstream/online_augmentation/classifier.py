@@ -1,12 +1,18 @@
-
-import sys, argparse, torch, torch.nn as nn, torch.optim as optim, json
-from torchvision import transforms, models
-from torch.utils.tensorboard import SummaryWriter
-
+import argparse
+import json
+import sys
 
 sys.path.append('../')
-from utils.data_loader import Dataset_CLS
+sys.path.append('../../')
+
+import torch
+import torch.nn as nn
+import torch.optim as optim
+from torch.utils.tensorboard import SummaryWriter
+from torchvision import models, transforms
+
 from mixer.LatentMixupTransform import LatentMixupTransform as LatentMixupTransform
+from utils.data_loader import Dataset_CLS
 from utils.losses import SoftCrossEntropyLoss
 from utils.utils import saveModel
 
@@ -39,8 +45,8 @@ mixup_transform = LatentMixupTransform(base_transforms=transforms_train, p=args.
                                        path_ops=['experiment_1', 'last'], num_classes=args.num_classes, aug_type=args.mixup_aug_type, device=device)
 
 ################ Dataset ################
-trainset = Dataset_CLS(root_dir="../dummy_data/", isTrain=True, transform=mixup_transform)
-testset = Dataset_CLS(root_dir="../dummy_data/", isTrain=False, transform=transforms_test)
+trainset = Dataset_CLS(root_dir="../../dummy_data/", isTrain=True, num_classes=args.num_classes, transform=mixup_transform)
+testset = Dataset_CLS(root_dir="../../dummy_data/", isTrain=False, num_classes=args.num_classes, transform=transforms_test)
 trainloader = torch.utils.data.DataLoader(trainset, batch_size=64, shuffle=True, num_workers=0)
 testloader = torch.utils.data.DataLoader(testset, batch_size=64, shuffle=True, num_workers=0)
 
@@ -56,34 +62,34 @@ class Your_Model(nn.Module):
         out = self.oriModel(x)
         return out
     
-model = Your_Model().to(device)
-for param in model.parameters():
+your_model = Your_Model().to(device)
+for param in your_model.parameters():
     param.requires_grad = True
 
-experiment_name = "Your_Model_{}_{}".format(args.mixup_aug_type, args.mix_prob)
+experiment_name = "Experiment1_{}_{}".format(args.mixup_aug_type, args.mix_prob)
 writer = SummaryWriter('./logs/{}'.format(experiment_name))
 
+# Use a loss of your choice that can work with soft labels
+your_criterion = SoftCrossEntropyLoss()
+your_optimizer = optim.Adam(your_model.parameters())
 global_step = 0.0
-
-cls_criterion = SoftCrossEntropyLoss()
-optimizer = optim.Adam(model.parameters())
 
 ################ Training Loop ################
 
 EPOCHS = args.epochs
 for e in range(EPOCHS):
     for i, (imgs, labels) in enumerate(trainloader):
-        model.train()
+        your_model.train()
         imgs = imgs.to(device)
         labels = labels.to(device)
         
-        optimizer.zero_grad()
-        dec_output = model(imgs)
+        your_optimizer.zero_grad()
+        dec_output = your_model(imgs)
         
-        loss = cls_criterion(dec_output, labels)
+        loss = your_criterion(dec_output, labels)
         
         loss.backward()
-        optimizer.step()
+        your_optimizer.step()
 
         running_loss = loss.item()
         preds = torch.argmax(dec_output, 1)
@@ -93,6 +99,6 @@ for e in range(EPOCHS):
         global_step += 1
     
 
-    saveModel(model, experiment_name, include_date=False)
+    saveModel(your_model, experiment_name, include_date=False)
 
     writer.flush()

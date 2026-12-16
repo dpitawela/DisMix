@@ -50,7 +50,7 @@ step_count = args.previous_step_count
 ################################### Data Loading ######################################
 
 # Load DataLoaders
-train_loader, test_loader = load_data()
+train_loader, test_loader = load_data(num_classes=num_classes)
 
 ################################### Model Loading ######################################
 

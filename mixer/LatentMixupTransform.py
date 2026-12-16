@@ -36,16 +36,15 @@ class LatentMixupTransform:
         self.num_classes = num_classes
         
         # mapping augmentations
-        self.aug_type, self.aug_prob_map = self.__augtype_map(aug_type)
+        self.aug_type = self.__augtype_map(aug_type)
         print("AUG TYPE:", self.aug_type.keys(), "AUG PROB:", self.p)
-        print("AUG TYPE PROB MAP:", self.aug_prob_map)
 
         # load models for mixup
         self.vq_vae = VQ_VAE_COND(numClasses=num_classes).eval().to(device=device)
         self.disc = MultiTaskPatchDisc(num_classes=num_classes, im_channels=3).eval().to(device=device)
 
-        load_model(model=self.vq_vae, path=f"../generator/models/out_models/{path_ops[0]}/vq_vae_{path_ops[1]}")
-        load_model(model=self.disc, path=f"../generator/models/out_models/{path_ops[0]}/discriminator_{path_ops[1]}")
+        load_model(model=self.vq_vae, path=f"../../generator/models/out_models/{path_ops[0]}/vq_vae_{path_ops[1]}")
+        load_model(model=self.disc, path=f"../../generator/models/out_models/{path_ops[0]}/discriminator_{path_ops[1]}")
 
         # defining mixup related transforms (specific for above models)
         self.transforms, self.inv_transform  = self.__set_vq_transforms()
@@ -64,18 +63,11 @@ class LatentMixupTransform:
         if "all" in aug_type or "switch_mix" in aug_type:
             aug_map["switch_mix"] = "try_switch_mix"
 
-        # can set augmentation probabilities if needed
-        aug_prob_map = {
-            "ord_mix": 0.25,
-            "nord_mix": 0.25,
-            "swap": 0.25,
-            "switch_mix": 0.25
-        }
-        
-        return aug_map, aug_prob_map
+        return aug_map
 
     def __set_vq_transforms(self):
-        # Match the VQ-VAE's expected 256px, [-1, 1] input; invert this for output images.
+        # These augmentation should match with what used in load_data() method in generator/utils/data_loader.py
+        # Match the VQ-VAE's expected 256px, [-1, 1] input; invert this in 'test_inv_transform' for output images.
         test_transforms = transforms.Compose([
             transforms.Resize((256, 256)),
             transforms.ToTensor(),
@@ -87,7 +79,7 @@ class LatentMixupTransform:
             transforms.Lambda(lambda x: x.squeeze(0)),
             transforms.Lambda(lambda x: (x + 1) / 2),
             transforms.Lambda(lambda x: torch.clamp(x, -1., 1.)),
-            transforms.ToPILImage()
+            transforms.ToPILImage() # converting mixed to image space as base_transforms are applied to PIL image
         ])
 
         return test_transforms, test_inv_transform
