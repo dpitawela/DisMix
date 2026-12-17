@@ -123,10 +123,10 @@ trainset = Dataset_For_Downstream(
     isTrain=True,
     transform=mixup_transform
 )
-
+```
 
 ```
-@inproceedings{
+@InProceedings{
 pitawela2026dismix,
 title={DisMix: Generating Order-Aware Mixup Augmentations for Robust Medical Image Classification},
 author={Dileepa Pitawela and Gustavo Carneiro and Hsiang-Ting Chen},
