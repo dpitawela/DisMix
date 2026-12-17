@@ -6,6 +6,7 @@ import re
 import sys
 
 import numpy as np
+import yaml
 import torch
 from PIL import Image
 from torch.utils.data import DataLoader
@@ -23,13 +24,15 @@ from utils.data_loader import Dataset_CLS
 
 device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 
-parser = argparse.ArgumentParser(description='mixer config')
-parser.add_argument('--mixup_aug_type', default=["all"], nargs='+', choices=["ord_mix", "nord_mix", "switch_mix", "swap", "all"])
-parser.add_argument("--allowed_pairs", type=json.loads, default=[[1, 2]], help="Allowed class pairs to mix. eg:[[1,2], [3,4]]")
-parser.add_argument("--num_classes", type=int, default=5, help="Number of classes in the dataset")
-parser.add_argument('--experiment', type=str, default='experiment_1', help="Experiment name of vq-vae training")
-parser.add_argument('--checkpoint', type=str, default='last', help="Checkpoint name of vq-vae generator")
-args = parser.parse_args()
+with open("../../config.yaml", "r") as f:
+    config = yaml.safe_load(f)
+
+mixup_aug_type = config["mixup_aug_type"]
+allowed_pairs = config["allowed_pairs"]
+num_classes = config["num_classes"]
+experiment = config["experiment"]
+checkpoint = config["checkpoint"]
+
 
 transforms_for_downstream = transforms.Compose([
         transforms.ToTensor(),
@@ -41,19 +44,19 @@ transforms_for_downstream = transforms.Compose([
 mixup_transform = LatentMixupTransform(
     base_transforms=transforms_for_downstream, 
     p=1.0,
-    allowed_pairs=args.allowed_pairs, 
-    path_ops=[args.experiment, args.checkpoint], # set the correct checkpoint of generator
-    num_classes=args.num_classes,
-    aug_type=args.mixup_aug_type, device=device)
+    allowed_pairs=allowed_pairs, 
+    path_ops=[experiment, checkpoint], # set the correct checkpoint of generator
+    num_classes=num_classes,
+    aug_type=mixup_aug_type, device=device)
 
 ################ Dataset ################
 # Wrapper for downstream dataset to use it for offline mixing
 class Wrapper_DS(Dataset_CLS):
-    def __init__(self, root_dir, isTrain, num_classes=args.num_classes, transform=None):
+    def __init__(self, root_dir, isTrain, num_classes=num_classes, transform=None):
         super().__init__(root_dir, isTrain, num_classes, transform)
 
         # getting unique classes from allowed pairs
-        filterlist = list(set(sum(args.allowed_pairs, [])))
+        filterlist = list(set(sum(allowed_pairs, [])))
 
         # keeping only samples from classes in allowed_pairs
         mask = np.isin(self.label_modes, filterlist)
@@ -82,7 +85,7 @@ trainloader = DataLoader(trainset, batch_size=64, shuffle=False, num_workers=0)
 
 ################ Generating mixed images ################
 
-# generating mixed images and their soft labels for downstream training.
+# Generating mixed images and their soft labels for downstream training.
 # Run multiple times to generate more images
 
 output_dir = "mixed_images"

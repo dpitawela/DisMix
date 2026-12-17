@@ -1,0 +1,31 @@
+######## About the dataset ########
+num_classes: 5
+
+######## About the generator training ########
+generator_epochs: 1
+best_g_loss: 1.0
+# Training step at which discriminator training begins.
+disc_start_step: 5000
+# Number of steps completed in a previous training run. Set to 0 for a new training run.
+# Set to the previous run's step count when resuming training to maintain continuous step numbering in logs.
+previous_step_count: 0
+# Name of the VQ-VAE training experiment.
+experiment: "experiment_1"
+# Use 'last' for the latest checkpoint or specify a particular checkpoint name.
+checkpoint: "last"
+
+
+######## About the downstream training ########
+downstream_epochs: 10
+mix_prob: 0.5
+# Use a any combination of augmentation types
+mixup_aug_type:
+  - ord_mix
+  - nord_mix
+  - switch_mix
+  - swap
+
+# Allowed class pairs to mix. For example, [[1, 2], [3, 4]] allows mixing between classes 1 & 2 and classes 3 & 4.
+allowed_pairs:
+  - [1, 2]
+  - [3, 4]

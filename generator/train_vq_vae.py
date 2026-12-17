@@ -5,6 +5,7 @@ import argparse
 os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 sys.path.append("../")
 
+import yaml
 import torch
 from torch.optim import Adam
 from torch.utils.tensorboard import SummaryWriter
@@ -27,25 +28,16 @@ device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 
 ################################### Training Params ######################################
 
-def parse_args():
-    parser = argparse.ArgumentParser(description="Training configuration")
-    
-    parser.add_argument("--num_epochs", type=int, default=1, help="Number of training epochs")
-    parser.add_argument("--disc_start_step", type=int, default=5000, help="Step at which to start training the discriminator")
-    parser.add_argument("--best_g_loss", type=float, default=1.0, help="Initial best generator loss")
-    parser.add_argument("--num_classes", type=int, default=5, help="Number of classes")
-    parser.add_argument("--experiment_name", type=str, default="experiment_1", help="Experiment name")
-    parser.add_argument("--previous_step_count", type=int, default=0,
-                        help="Step count from last run. Used for continue training logs in a subsequent training run.")
-    return parser.parse_args()
+with open('../config.yaml', "r") as f:
+    config = yaml.safe_load(f)
 
-args = parse_args()
-num_epochs = args.num_epochs
-disc_start_step = args.disc_start_step
-best_g_loss = args.best_g_loss
-num_classes = args.num_classes
-experiment_name = args.experiment_name
-step_count = args.previous_step_count
+num_epochs = config["generator_epochs"]
+disc_start_step = config["disc_start_step"]
+best_g_loss = config["best_g_loss"]
+num_classes = config["num_classes"]
+experiment_name = config["experiment"]
+step_count = config["previous_step_count"]
+
 
 ################################### Data Loading ######################################
 

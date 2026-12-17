@@ -9,7 +9,7 @@
   <img src="./assets/arxiv_logo.jpg" alt="Arxiv Logo" width="50"/>
 </a>
 
-Code is being uploaded..! Stay tuned 📻
+# Code is being uploaded..! Stay tuned 📻
 
 ## Overview
 
@@ -20,8 +20,30 @@ DisMix supports,
 - Clean, Noisy and Multi-rater noisy labels.
 - Both offline and online augmentation.
 
-Repository structure:
-`<to_do>`
+#### Repository Structure
+
+```text
+DisMix/
+├── assets/
+├── downstream/
+│   ├── offline_augmentation/
+│   │   └── offline_mixup.py             # Generate mixed samples ahead of training
+│   ├── online_augmentation/
+│   │   └── classifier.py                # Generating mixed samples during training
+│   ├── utils/
+│       └── data_loader.py               # Downstream dataset loader
+├── dummy_data/                          # Example dataset layout
+├── generator/
+│   ├── components/                      # VQ-VAE, quantizers, discriminator, and heads
+│   ├── models/out_models/               # Saved generator checkpoints
+│   ├── utils/                           # Data loading, losses, and helpers for vqvae
+│   └── train_vq_vae.py                  # Generator training script
+├── mixer/
+│   └── LatentMixupTransform.py          # Latent-space mixing strategies
+├── .gitignore
+├── config.yaml                          # Configs for generator training and online/offline augmentation
+└── README.md
+```
 
 ## Installation
 ```python
