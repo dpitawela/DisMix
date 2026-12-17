@@ -82,11 +82,15 @@ Train the DisMix generator backbone using `generator/train_vq_vae.py`.
 
 After training, use [`./generator/validator/validator.py`](./generator/validator/validator.py) script to evaluate checkpoints and identify the best to use in downstream tasks.
 
+<hr>
+
 ### Step 2: Using DisMix for Data Augmentation
 
 Customise [`./downstream/utils/data_loader.py`](./downstream/utils/data_loader.py) to your dataset.
 
-The [`./mixer/LatentMixupTransform.py`](./mixer/LatentMixupTransform.py) provides the core image-mixing functionality and supports two augmentation strategies:
+The [`./mixer/LatentMixupTransform.py`](./mixer/LatentMixupTransform.py) provides the core image-mixing functionality and supports two augmentation options.
+
+<hr>
 
 #### Option 1: Offline Augmentation
 
@@ -95,6 +99,7 @@ Generate mixed samples before downstream model training. This approach does not 
 Use [`./downstream/offline_augmentation/offline_mixup.py`](./downstream/offline_augmentation/offline_mixup.py) to generate mixed images along with their corresponding soft labels.
 
 The generated samples are saved in the `mixed_images/` directory, together with a CSV file containing the soft labels.
+
 
 #### Option 2: Online Augmentation
 
@@ -124,6 +129,7 @@ trainset = Dataset_For_Downstream(
     transform=mixup_transform
 )
 ```
+<hr>
 
 ```
 @inproceedings{
