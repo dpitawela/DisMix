@@ -6,7 +6,7 @@ from utils.utils import get_soft_labels, get_soft_progressive_labels
 
 class Dataset_CLS(torch.utils.data.Dataset):
     '''
-    Dataset for loading ./dummy data for downstream training. Customise as needed.
+    Dataset for loading ./dummy data for online or offline augmentation. Customise as needed.
     Get_image_paths_and_labels(), __getItemForMix() and __getItem() methods are important.
     Customise __init__() and 
     '''

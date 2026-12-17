@@ -1,4 +1,4 @@
-# DisMix: Generating Order-Aware Mixup Augmentations for Robust Medical Image Classification (GenAI for Health Workshop, NeurIPS 2026)
+# DisMix: Generating Order-Aware Mixup Augmentations for Robust Medical Image Classification <br> GenAI for Health Workshop, NeurIPS 2026
 <a href="https://openreview.net/forum?id=iAQeYhwVxI">
   <img src="./assets/neurips_logo.jpg" alt="NeurIPS Logo" width="50"/>
 </a>
@@ -8,8 +8,6 @@
 <a href="https://arxiv.org/abs/2608.04652">
   <img src="./assets/arxiv_logo.jpg" alt="Arxiv Logo" width="50"/>
 </a>
-
-# Code is being uploaded..! Stay tuned 📻
 
 ## Overview
 
@@ -73,7 +71,7 @@ path, gt(use ground truth)
 <image_path>,2
 ```
 
-## Steps to Use DisMix
+## Two-step Use of DisMix
 
 ### Step 1: Train the VQ-VAE
 Train the DisMix generator backbone using `generator/train_vq_vae.py`.
@@ -82,11 +80,13 @@ Train the DisMix generator backbone using `generator/train_vq_vae.py`.
 - Configure the dataset loaders in `generator/utils/data_loader.py` to match your dataset.
 - Custom light-weight data augmentations can be used during VQ-VAE training. Ensure the corresponding inference-time transformations are applied in `__set_vq_transforms()` in `mixer/LatentMixupTransform.py` when generating mixed samples.
 
-We also provide a checkpoint selection script to identify the most suitable VQ-VAE checkpoint for downstream tasks.
+After training, use [`./generator/validator/validator.py`](./generator/validator/validator.py) script to evaluate checkpoints and identify the best to use in downstream tasks.
 
 ### Step 2: Using DisMix for Data Augmentation
 
-The `LatentMixupTransform` class provides the core image-mixing functionality and supports two augmentation strategies:
+Customise [`./downstream/utils/data_loader.py`](./downstream/utils/data_loader.py) to your dataset.
+
+The [`./mixer/LatentMixupTransform.py`](./mixer/LatentMixupTransform.py) provides the core image-mixing functionality and supports two augmentation strategies:
 
 #### Option 1: Offline Augmentation
 

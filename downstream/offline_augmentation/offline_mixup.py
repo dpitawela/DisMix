@@ -30,6 +30,7 @@ with open("../../config.yaml", "r") as f:
 mixup_aug_type = config["mixup_aug_type"]
 allowed_pairs = config["allowed_pairs"]
 num_classes = config["num_classes"]
+# experiment and checkpoint of generator training
 experiment = config["experiment"]
 checkpoint = config["checkpoint"]
 
@@ -45,12 +46,15 @@ mixup_transform = LatentMixupTransform(
     base_transforms=transforms_for_downstream, 
     p=1.0,
     allowed_pairs=allowed_pairs, 
-    path_ops=[experiment, checkpoint], # set the correct checkpoint of generator
+    path_ops=[experiment, checkpoint],
     num_classes=num_classes,
     aug_type=mixup_aug_type, device=device)
 
-################ Dataset ################
-# Wrapper for downstream dataset to use it for offline mixing
+################ Wrapper for Dataset ################
+# Wrapper for downstream dataset to use it for offline mixing.
+# Purpose: filter samples only from the classes to mix
+# This class may not need to be updated for offline mixing. Update the data path at initialisation.
+
 class Wrapper_DS(Dataset_CLS):
     def __init__(self, root_dir, isTrain, num_classes=num_classes, transform=None):
         super().__init__(root_dir, isTrain, num_classes, transform)
@@ -67,7 +71,7 @@ class Wrapper_DS(Dataset_CLS):
         self.votes = np.array(self.votes)[mask]
 
     def __getitem__(self, l1_idx):
-        x1 =  self.images[l1_idx] if hasattr(self, 'images') else Image.open(self.image_paths[l1_idx]).convert('RGB')
+        x1 = Image.open(self.image_paths[l1_idx]).convert('RGB')
         if self.transform:
             l1_mode = self.label_modes[l1_idx]
         

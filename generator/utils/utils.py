@@ -8,7 +8,7 @@ def saveModels(vq_vae, discriminator, nord_head, ord_head, alpha_model, experime
         if not os.path.exists(PATH):
             os.makedirs(PATH)
 
-        if EPOCH % 5 == 0:
+        if EPOCH % 50 == 0:
             model_path = './models/out_models/{}/{}_{}'.format(experiment_name, modelName, EPOCH)
         else:
             model_path = './models/out_models/{}/{}_last'.format(experiment_name, modelName)            

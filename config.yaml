@@ -11,7 +11,7 @@ disc_start_step: 5000
 previous_step_count: 0
 # Name of the VQ-VAE training experiment.
 experiment: "experiment_1"
-# Use 'last' for the latest checkpoint or specify a particular checkpoint name.
+# Use 'last' for the latest checkpoint or specify a particular checkpoint name (e.g.: "50").
 checkpoint: "last"
 
 
