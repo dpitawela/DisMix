@@ -126,7 +126,7 @@ trainset = Dataset_For_Downstream(
 ```
 
 ```
-@InProceedings{
+@inproceedings{
 pitawela2026dismix,
 title={DisMix: Generating Order-Aware Mixup Augmentations for Robust Medical Image Classification},
 author={Dileepa Pitawela and Gustavo Carneiro and Hsiang-Ting Chen},
