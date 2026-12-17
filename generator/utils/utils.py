@@ -1,4 +1,7 @@
-import os, torch, numpy as np
+import os 
+import torch
+import numpy as np
+
 
 def saveModels(vq_vae, discriminator, nord_head, ord_head, alpha_model, experiment_name, epoch_idx):
     """Save all training model state dicts for the experiment and epoch."""

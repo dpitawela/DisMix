@@ -1,6 +1,4 @@
-import argparse
 import csv
-import json
 import os
 import re
 import sys
@@ -39,7 +37,7 @@ transforms_for_downstream = transforms.Compose([
         transforms.ToTensor(),
     ])
 
-################ Using generator generate mixed images ################
+################ Using generator checkpoint to generate mixed images ################
 
 # your default image transforms can be passed as base transforms
 mixup_transform = LatentMixupTransform(

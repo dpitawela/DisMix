@@ -81,6 +81,6 @@ def load_data(num_classes):
     testset = Dataset_VQ(root_dir="../dummy_data/", isTrain=False, num_classes=num_classes, transform=transforms_test)
 
     trainloader = DataLoader(trainset, batch_size=6, shuffle=True, num_workers=4)
-    testloader = DataLoader(testset, batch_size=4, shuffle=True, num_workers=4)
+    testloader = DataLoader(testset, batch_size=64, shuffle=False, num_workers=4)
 
     return trainloader, testloader

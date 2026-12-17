@@ -1,6 +1,5 @@
 import os
 import sys
-import argparse
 
 os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 sys.path.append("../")
@@ -33,7 +32,6 @@ with open('../config.yaml', "r") as f:
 
 num_epochs = config["generator_epochs"]
 disc_start_step = config["disc_start_step"]
-best_g_loss = config["best_g_loss"]
 num_classes = config["num_classes"]
 experiment_name = config["experiment"]
 step_count = config["previous_step_count"]
@@ -63,7 +61,7 @@ load_pretrain_vqvae(vq_vae=vq_vae)
 ################################### Loading Weights From Last Run ######################################
 
 # Use to continue training from a checkpoint.
-# Set '--previous_step_count' to last step of previous training to continue logs from that point.
+# Use '--previous_step_count' to set last step of previous training to continue logs from that point.
 
 # load_model(model=vq_vae, path=f"./models/out_models/{experiment_name}/vq_vae_last")
 # load_model(model=discriminator, path=f"./models/out_models/{experiment_name}/discriminator_last")
@@ -230,7 +228,4 @@ for epoch_idx in range(num_epochs):
     main_loop()
     print(alpha_model.alphas.data)
     saveModels(vq_vae, discriminator, nord_head, ord_head, alpha_model, experiment_name, epoch_idx)
-
-
-if __name__ == '__main__':
-    pass
+    
